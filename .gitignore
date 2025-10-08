@@ -1,0 +1,9 @@
+__debug_bin*
+.DS_Store
+.history/
+*.crt
+*.key
+*.log
+*.srl
+vendor/
+xds-server

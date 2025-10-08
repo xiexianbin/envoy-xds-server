@@ -1,0 +1,20 @@
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.35.3
+    container_name: envoy-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "9901:9901"
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml
+      - ../xds-server.crt:/xds-server.crt
+    command:
+      - -c
+      - /etc/envoy/envoy.yaml
+      - -l
+      - debug
+    # 使用 host.docker.internal 别名，在 Linux 上这通常是 host-gateway
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "always"
