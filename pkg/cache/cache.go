@@ -15,7 +15,8 @@ import (
 	endpointconfig "github.com/envoyproxy/go-control-plane/envoy/config/endpoint/v3"
 	listenerconfig "github.com/envoyproxy/go-control-plane/envoy/config/listener/v3"
 	routeconfig "github.com/envoyproxy/go-control-plane/envoy/config/route/v3"
-	http_connection_manager "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
+	routerhttp "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/http/router/v3"
+	hcm "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
 	tcp_proxy "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/tcp_proxy/v3"
 	tls "github.com/envoyproxy/go-control-plane/envoy/extensions/transport_sockets/tls/v3"
 	typescache "github.com/envoyproxy/go-control-plane/pkg/cache/types"
@@ -277,10 +278,10 @@ func (c *XDSConfigCache) buildHTTPListener(port uint32, routeConfigName string) 
 			Filters: []*listenerconfig.Filter{{
 				Name: wellknown.HTTPConnectionManager,
 				ConfigType: &listenerconfig.Filter_TypedConfig{
-					TypedConfig: mustMarshalAny(&http_connection_manager.HttpConnectionManager{
+					TypedConfig: mustMarshalAny(&hcm.HttpConnectionManager{
 						StatPrefix: fmt.Sprintf("http_listener_%d", port),
-						RouteSpecifier: &http_connection_manager.HttpConnectionManager_Rds{
-							Rds: &http_connection_manager.Rds{
+						RouteSpecifier: &hcm.HttpConnectionManager_Rds{
+							Rds: &hcm.Rds{
 								RouteConfigName: routeConfigName,
 								ConfigSource: &coreconfig.ConfigSource{
 									ConfigSourceSpecifier: &coreconfig.ConfigSource_Ads{
@@ -289,8 +290,11 @@ func (c *XDSConfigCache) buildHTTPListener(port uint32, routeConfigName string) 
 								},
 							},
 						},
-						HttpFilters: []*http_connection_manager.HttpFilter{{
+						HttpFilters: []*hcm.HttpFilter{{
 							Name: wellknown.Router,
+							ConfigType: &hcm.HttpFilter_TypedConfig{
+								TypedConfig: mustMarshalAny(&routerhttp.Router{}),
+							},
 						}},
 					}),
 				},
@@ -329,10 +333,10 @@ func (c *XDSConfigCache) buildHTTPSListener(httpsConfig *types.HTTPSListenerConf
 			Filters: []*listenerconfig.Filter{{
 				Name: wellknown.HTTPConnectionManager,
 				ConfigType: &listenerconfig.Filter_TypedConfig{
-					TypedConfig: mustMarshalAny(&http_connection_manager.HttpConnectionManager{
+					TypedConfig: mustMarshalAny(&hcm.HttpConnectionManager{
 						StatPrefix: fmt.Sprintf("https_listener_%d", httpsConfig.Port),
-						RouteSpecifier: &http_connection_manager.HttpConnectionManager_Rds{
-							Rds: &http_connection_manager.Rds{
+						RouteSpecifier: &hcm.HttpConnectionManager_Rds{
+							Rds: &hcm.Rds{
 								RouteConfigName: "default_route",
 								ConfigSource: &coreconfig.ConfigSource{
 									ConfigSourceSpecifier: &coreconfig.ConfigSource_Ads{
@@ -341,8 +345,11 @@ func (c *XDSConfigCache) buildHTTPSListener(httpsConfig *types.HTTPSListenerConf
 								},
 							},
 						},
-						HttpFilters: []*http_connection_manager.HttpFilter{{
+						HttpFilters: []*hcm.HttpFilter{{
 							Name: wellknown.Router,
+							ConfigType: &hcm.HttpFilter_TypedConfig{
+								TypedConfig: mustMarshalAny(&routerhttp.Router{}),
+							},
 						}},
 					}),
 				},
