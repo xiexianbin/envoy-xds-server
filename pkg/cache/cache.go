@@ -278,6 +278,7 @@ func (c *XDSConfigCache) buildHTTPListener(port uint32, routeConfigName string) 
 				Name: wellknown.HTTPConnectionManager,
 				ConfigType: &listenerconfig.Filter_TypedConfig{
 					TypedConfig: mustMarshalAny(&http_connection_manager.HttpConnectionManager{
+						StatPrefix: fmt.Sprintf("http_listener_%d", port),
 						RouteSpecifier: &http_connection_manager.HttpConnectionManager_Rds{
 							Rds: &http_connection_manager.Rds{
 								RouteConfigName: routeConfigName,
@@ -329,6 +330,7 @@ func (c *XDSConfigCache) buildHTTPSListener(httpsConfig *types.HTTPSListenerConf
 				Name: wellknown.HTTPConnectionManager,
 				ConfigType: &listenerconfig.Filter_TypedConfig{
 					TypedConfig: mustMarshalAny(&http_connection_manager.HttpConnectionManager{
+						StatPrefix: fmt.Sprintf("https_listener_%d", httpsConfig.Port),
 						RouteSpecifier: &http_connection_manager.HttpConnectionManager_Rds{
 							Rds: &http_connection_manager.Rds{
 								RouteConfigName: "default_route",

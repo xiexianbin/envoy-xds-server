@@ -3,21 +3,33 @@ node:
   cluster: test-cluster
 
 dynamic_resources:
-  lds_config:
-    ads: {}
-    initial_fetch_timeout: 0s
-  cds_config:
-    ads: {}
-    initial_fetch_timeout: 0s
   ads_config:
+    transport_api_version: V3
     api_type: GRPC
+    rate_limit_settings: {}
     grpc_services:
-      - envoy_grpc:
-          cluster_name: xds_cluster
+    - envoy_grpc:
+        cluster_name: xds_cluster
+  cds_config:
+    resource_api_version: V3
+    ads: {}
+  lds_config:
+    resource_api_version: V3
+    ads: {}
 
 static_resources:
   clusters:
     - name: xds_cluster
+      # This keepalive is recommended by envoy docs.
+      # https://www.envoyproxy.io/docs/envoy/latest/api-docs/xds_protocol
+      typed_extension_protocol_options:
+        envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+          "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+          explicit_http_config:
+            http2_protocol_options:
+              connection_keepalive:
+                interval: 30s
+                timeout: 5s
       connect_timeout: 2s
       type: STRICT_DNS
       lb_policy: ROUND_ROBIN
@@ -38,7 +50,7 @@ static_resources:
           common_tls_context:
             validation_context:
               trusted_ca:
-                filename: /xds-server.crt
+                filename: /ca.crt
 
 admin:
   access_log_path: /dev/stderr
